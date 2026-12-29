@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rizwan Ali · STEM + AI Training</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>window.tailwind&&(tailwind.config={prefix:'tw-',corePlugins:{preflight:false}})</script>
+<link href="/static/style.css" rel="stylesheet"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'><rect width='1' height='1' rx='.25' fill='%231d4ed8'/></svg>">
+<style>
+html{scroll-behavior:smooth}section,#library,#plan,#finder,#login,#log{scroll-margin-top:5rem}
+.marquee{overflow:hidden;border-top:1px solid var(--bs-border-color);padding:.8rem 0}
+.track{display:flex;width:max-content;animation:slide 35s linear infinite}
+.marquee:hover .track,.marquee:focus-within .track{animation-play-state:paused}
+.tile img,.tile .ic{display:inline-grid;place-items:center;width:2.6rem;height:2.6rem;object-fit:contain;border-radius:.6rem;background:var(--bs-primary-bg-subtle);margin-right:.7rem;font-style:normal;font-size:1.4rem}.tile small{display:block;font-weight:400;color:var(--bs-secondary-color)}.tile{display:flex;align-items:center;margin:0 .5rem;padding:.6rem 1.1rem;border:1px solid var(--bs-border-color);border-radius:.8rem;text-decoration:none;white-space:nowrap;font-weight:600}
+@keyframes slide{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.track{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.track [aria-hidden]{display:none}html{scroll-behavior:auto}}
+.fabs{position:fixed;right:1rem;bottom:1rem;display:flex;flex-direction:column;gap:.6rem;z-index:1040}.fab{width:4.6rem;height:4.6rem;border-radius:50%;border:0;background:#14332b;color:#fff;font-size:1.5rem;box-shadow:0 4px 14px #0005}.fab small{display:block;font-size:.65rem}
+#bot{position:fixed;right:6.5rem;bottom:1rem;width:min(30rem,calc(100vw - 7.5rem));height:min(40rem,82vh);z-index:1045;overflow:hidden}#bot:not(.d-none){display:flex}#bot.wide{inset:1rem;width:auto;height:auto}#a11y{position:fixed;right:6.5rem;bottom:1rem;z-index:1046;width:13rem}
+@media(max-width:600px){#bot,#bot.wide{inset:0;width:100%;height:100dvh;border-radius:0}.fab{width:3.8rem;height:3.8rem}}
+.contrast{filter:contrast(1.5)}.underline a{text-decoration:underline!important}.still *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+</style></head><body>
+<nav class="navbar border-bottom sticky-top bg-body"><div class="container"><button class="btn btn-outline-secondary" data-bs-toggle="offcanvas" data-bs-target="#side" aria-controls="side" aria-label="Open menu">☰</button><span class="navbar-brand brand-text mb-0">Rizwan Ali · STEM + AI Trainer</span>
+<div class="tw-flex tw-gap-2"><button id="theme" class="btn btn-outline-secondary" aria-label="Change theme">🌙</button><button id="out" class="btn btn-outline-secondary d-none">Sign out</button></div></div></nav>
+<div class="offcanvas offcanvas-start" tabindex="-1" id="side" aria-labelledby="sideTitle" style="max-width:17rem"><div class="offcanvas-header"><h2 class="h5 mb-0" id="sideTitle">Menu</h2><button class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button></div>
+<div class="offcanvas-body"><div class="list-group list-group-flush" id="menu"></div></div></div>
+<main class="container py-4">
+<div class="hero p-4 mb-4 row g-3 align-items-center mx-0" id="top"><div class="col-md-8"><h1 class="h3">Training in STEM, IT, cyber security and AI</h1><p class="mb-0">Led by Rizwan Ali, STEM + AI Trainer with 4 years of training experience. Independent programme.</p></div>
+<div class="col-md-4 text-center"><svg viewBox="0 0 220 160" class="img-fluid" style="max-height:11rem" role="img" aria-label="Illustration of a laptop, books and a graduation cap">
+<rect x="45" y="55" width="130" height="78" rx="8" fill="#fff"/><rect x="55" y="64" width="110" height="60" rx="4" fill="#172554"/><path d="M68 82l14 10-14 10M90 106h30" stroke="#7dd3fc" stroke-width="5" fill="none"/><rect x="30" y="134" width="160" height="10" rx="5" fill="#cbd5e1"/>
+<path d="M110 8l52 20-52 20-52-20z" fill="#fbbf24"/><path d="M82 40v16c16 12 40 12 56 0V40" fill="#f59e0b"/><rect x="178" y="108" width="34" height="11" fill="#f472b6"/><rect x="182" y="120" width="34" height="11" fill="#4ade80"/></svg></div></div>
+<ul class="list-inline text-center small mb-4"><li class="list-inline-item badge text-bg-light border">Independent portal</li> <li class="list-inline-item badge text-bg-light border">Links go to the original source</li> <li class="list-inline-item badge text-bg-light border">AI answers need checking</li> <li class="list-inline-item badge text-bg-light border">Chats are not saved by this site</li></ul>
+<div class="mb-4" id="library"><h2 class="h5">Start here: trusted learning sources</h2><div class="row g-3" id="lib"></div></div>
+<p id="msg" class="alert alert-warning d-none" role="alert"></p>
+<form id="login" class="card card-body mx-auto d-none" style="max-width:26rem"><div class="btn-group mb-3"><button type="button" id="tabIn" class="btn btn-brand" aria-pressed="true">Sign in</button><button type="button" id="tabUp" class="btn btn-outline-secondary" aria-pressed="false">Sign up</button></div>
+<input id="user" class="form-control mb-2" placeholder="Username" autocomplete="username" required><input id="pass" type="password" class="form-control mb-2" placeholder="Password" autocomplete="current-password" required>
+<div id="extra" class="d-none"><input id="pass2" type="password" class="form-control mb-2" placeholder="Repeat password" autocomplete="new-password">
+<select id="srole" class="form-select mb-2" aria-label="Your role"></select><input id="code" type="password" class="form-control mb-2" placeholder="Access code from your trainer" autocomplete="off"></div>
+<button id="go" class="btn btn-brand">Sign in</button><small id="help" class="text-body-secondary mt-2">Never share your password.</small></form>
+<div id="app" class="row g-4 d-none">
+<aside class="col-lg-4 order-2 order-lg-1" id="modules"><div class="card card-body mb-3"><h2 class="h5" id="who"></h2><div class="progress" role="progressbar" aria-label="Course progress"><div id="bar" class="progress-bar"></div></div><small id="done"></small></div>
+<div class="accordion" id="tracks"></div>
+<div class="card card-body mt-3"><h2 class="h6">Trusted sources</h2><a href="https://education.gov.in/nep/about-nep" target="_blank" rel="noopener">NEP 2020</a><a href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener">NCERT textbooks</a><a href="https://swayam.gov.in/" target="_blank" rel="noopener">SWAYAM</a><a href="https://www.cert-in.org.in/" target="_blank" rel="noopener">CERT-In (cyber alerts)</a></div></aside>
+<section class="col-lg-8 order-1 order-lg-2">
+<div class="card card-body mb-3" id="research"><h2 class="h5">Research and writing desk</h2><p class="small mb-2">Search published work, then read it before you cite it.</p><form id="papers" class="tw-flex tw-flex-wrap tw-gap-2"><input id="ptopic" class="form-control tw-flex-1" placeholder="Research topic" aria-label="Research topic" maxlength="150" required><button class="btn btn-brand">Find papers</button></form><div id="plist" class="mt-3" aria-live="polite"></div><div class="tw-flex tw-flex-wrap tw-gap-2 mt-2" id="helps"></div>
+<div class="tw-flex tw-flex-wrap tw-gap-3 mt-3 small"><a href="https://shodhganga.inflibnet.ac.in/" target="_blank" rel="noopener">Shodhganga (Indian theses)</a><a href="https://doaj.org/" target="_blank" rel="noopener">DOAJ (open journals)</a><a href="https://arxiv.org/" target="_blank" rel="noopener">arXiv (preprints, not peer reviewed)</a><a href="https://ipindia.gov.in/" target="_blank" rel="noopener">IP India (patents)</a></div>
+<small class="text-body-secondary mt-2">No tool can guarantee plagiarism-free work. Write in your own words, cite every source, follow your university’s AI rules and run its approved similarity check.</small></div>
+<div class="card card-body mb-3" id="finder"><h2 class="h5">Find learning resources</h2><form id="find" class="tw-flex tw-flex-wrap tw-gap-2"><input id="term" class="form-control tw-flex-1" placeholder="Topic, for example photosynthesis" aria-label="Topic" maxlength="100" required><button class="btn btn-brand">Find</button></form><div id="results" class="mt-3" aria-live="polite"></div><small class="text-body-secondary">Outside sites are not checked by this portal. Your topic is sent to Wikipedia. Young students should browse with an adult.</small></div>
+<div id="dash" class="card card-body mb-3 d-none"><h2 class="h5">Insight dashboard</h2><p id="stats" class="mb-0"></p></div>
+<div class="card card-body mb-3"><h2 class="h5">Education headlines</h2><ul id="news" class="mb-1"></ul><small id="checked"></small></div>
+<div class="card card-body mb-3"><h2 class="h5" id="plan"></h2><div class="tw-flex tw-flex-wrap tw-gap-2"><input id="topic" class="form-control tw-flex-1" placeholder="Class, subject or topic" aria-label="Class, subject or topic"><button id="make" class="btn btn-brand">Create</button></div>
+</div>
+</section></div></main>
+<footer class="text-center small text-body-secondary py-3">Not a government website. Do not type passwords or personal data in chat: questions go to outside AI providers. Verify AI answers.</footer>
+<div class="fabs"><button class="fab" id="openChat" aria-controls="bot" aria-expanded="false">💬<small>Chatbot</small></button><button class="fab" id="openA11y" aria-controls="a11y" aria-expanded="false">♿<small>Ctrl+F2</small></button></div>
+<div id="a11y" class="card card-body shadow d-none"><h2 class="h6">Accessibility</h2><button class="btn btn-outline-secondary mb-1" data-a="bigger">Larger text</button><button class="btn btn-outline-secondary mb-1" data-a="smaller">Smaller text</button><button class="btn btn-outline-secondary mb-1" data-a="contrast">High contrast</button><button class="btn btn-outline-secondary mb-1" data-a="underline">Underline links</button><button class="btn btn-outline-secondary" data-a="still">Stop motion</button></div>
+<div id="bot" class="card shadow-lg d-none" role="dialog" aria-label="Chatbot"><div class="hero rounded-0 p-3 tw-flex tw-justify-between tw-items-center"><div><strong>🤖 Virtual Assistant</strong><br><small>How can I help you learn today?</small></div><div class="tw-flex tw-gap-1"><button class="btn btn-sm btn-light" id="wide" aria-label="Full screen">⛶</button><button class="btn btn-sm btn-light" id="closeChat" aria-label="Close chat">✕</button></div></div>
+<div class="p-3 tw-overflow-y-auto tw-flex-1"><div class="tw-flex tw-flex-wrap tw-gap-2 mb-3" id="chips"></div><div id="log" aria-live="polite"></div></div>
+<div class="border-top p-2"><div class="tw-flex tw-gap-1 mb-1"><select id="language" class="form-select form-select-sm tw-w-auto" aria-label="Answer language"><option>English</option><option>Hindi</option><option>Urdu</option></select><button id="mic" class="btn btn-sm btn-outline-secondary d-none" aria-label="Speak">🎤</button><button id="new" class="btn btn-sm btn-outline-secondary" aria-label="Clear chat">🗑️</button></div><div class="tw-flex tw-gap-2"><textarea id="q" class="form-control" rows="2" placeholder="Ask your trainer" aria-label="Your question"></textarea><button id="send" class="btn btn-brand" aria-label="Send">➤</button></div></div></div>
+<div class="marquee" aria-label="Official portals"><div class="track" id="track"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const $=i=>document.getElementById(i);let me=null,history=[],busy=false,epoch=0;
+const el=(tag,parent,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;parent.appendChild(n);return n};
+// Safe Markdown: builds elements and text only, never innerHTML
+function inline(node,text){
+ text.replace(/<br\s*\/?>/gi,' ').split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)/).forEach(p=>{
+  if(/^\*\*.+\*\*$/.test(p))el('strong',node,p.slice(2,-2));
+  else if(/^`.+`$/.test(p))el('code',node,p.slice(1,-1));
+  else if(/^\*[^*]+\*$/.test(p))el('em',node,p.slice(1,-1));
+  else if(p)node.append(p)});
+}
+const cells=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+function markdown(box,text){
+ const lines=text.split(/\r?\n/);let list=null,m;
+ for(let i=0;i<lines.length;i++){const l=lines[i],t=l.trim();
+  if(t.startsWith('```')){const code=[];while(++i<lines.length&&!lines[i].trim().startsWith('```'))code.push(lines[i]);el('code',el('pre',box),code.join('\n'));list=null}
+  else if(t.startsWith('|')&&/^\|?[\s:|-]+\|?$/.test((lines[i+1]||'').trim())){
+   const wrap=el('div',box);wrap.className='scroll';const table=el('table',wrap);
+   const row=(line,tag)=>{const tr=el('tr',table);cells(line).forEach(c=>inline(el(tag,tr),c))};
+   row(t,'th');i++;while((lines[i+1]||'').trim().startsWith('|'))row(lines[++i],'td');list=null}
+  else if(m=t.match(/^#{1,6}\s+(.*)/)){inline(el('h3',box),m[1]);list=null}
+  else if(/^(-{3,}|\*{3,})$/.test(t)){el('hr',box);list=null}
+  else if(m=t.match(/^([-*•]|\d+[.)])\s+(.*)/)){const tag=/\d/.test(m[1])?'OL':'UL';
+   if(!list||list.tagName!==tag){list=el(tag,box);if(tag==='OL')list.start=parseInt(m[1])}inline(el('li',list),m[2])}
+  else if(t){inline(el('p',box),t.replace(/^>\s?/,''));list=null}
+ }
+}
+const S={ncert:['NCERT textbooks','https://ncert.nic.in/textbook.php'],swayam:['SWAYAM courses','https://swayam.gov.in/'],ndl:['National Digital Library','https://ndl.iitkgp.ac.in/'],diksha:['DIKSHA','https://diksha.gov.in/'],cbse:['CBSE Academics','https://cbseacademic.nic.in/'],nep:['NEP 2020','https://education.gov.in/nep/about-nep'],ugc:['UGC','https://www.ugc.gov.in/'],pib:['PIB releases','https://www.pib.gov.in/']};
+// role: title, hint, form fields, button, request, sources
+const R={
+student:['Study desk','Plan your study and practise. Check facts in your textbook.',['Class or exam','Subject','Topic'],'Make my study plan','Make a study plan with key ideas, common mistakes and 5 practice questions',['ncert','swayam','ndl','diksha']],
+teacher:['Lesson planner','Get a draft lesson plan, then adjust it for your class.',['Class','Subject','Topic','Minutes'],'Draft lesson plan','Draft a competency-based lesson plan with outcomes, timed activities, materials, assessment and inclusion support',['ncert','cbse','diksha','nep']],
+principal:['School leadership','Turn a school need into an action plan.',['School need','Time available'],'Draft action plan','Draft a school action plan with steps, owners, risks and measures of success',['cbse','nep','diksha','pib']],
+professor:['Lecture studio','Outline a lecture. Verify every reference yourself.',['Course','Topic','Student level','Minutes'],'Build lecture','Outline a lecture with outcomes, timed sections, examples, discussion questions and assessment',['ugc','swayam','ndl','nep']],
+chairman:['Board room','Headlines first, then a short briefing for your board.',['Board topic'],'Prepare briefing','Prepare a one-page board briefing with key points, risks and questions to ask',['nep','pib','ugc','cbse']],
+vc:['Vice Chancellor’s office','Policy headlines and strategy notes.',['Strategy topic'],'Prepare strategy note','Prepare a university strategy note with options, trade-offs, risks and next steps',['ugc','nep','pib','swayam']],
+president:['Decision desk','See usage insights and prepare a decision.',['Decision to make'],'Prepare decision brief','Prepare a decision brief with options, trade-offs, risks and what evidence is still needed',['nep','pib','ugc','cbse']]};
+function dashboard(){fetch('/api/stats').then(r=>r.json()).then(d=>{$('stats').textContent='';$('bars').textContent='';
+ [['Questions answered',d.total],['Roles active',Object.keys(d.roles).length],['Policy headlines listed',d.updates]].forEach(([k,v])=>{const c=el('div',$('stats'),k);c.className='stat';el('b',c,v)});
+ Object.entries(d.roles).forEach(([k,n])=>{el('div',$('bars'),`${R[k][0]}: ${n}`);const b=el('div',$('bars'));b.className='bar';b.style.width=n/d.total*100+'%'})}).catch(()=>$('stats').textContent='Dashboard could not be loaded.')}
+function reset(){document.body.classList.remove('chatting');history=[];$('log').textContent='';$('work').hidden=false}
+function pick(key){if(busy)return;role=key;reset();const [title,hint,fields,button,,src]=R[key];
+ $('title').textContent=title;$('hint').textContent=hint;$('make').textContent=button;
+ $('stage').hidden=!['student','teacher','principal'].includes(key);if($('stage').hidden)$('stage').value='';
+ $('fields').textContent='';fields.forEach(f=>{const i=el('input',$('fields'));i.placeholder=f;i.setAttribute('aria-label',f);i.required=true;i.maxLength=200});
+ $('tasks').textContent='';(tasks[key]||[]).forEach(t=>el('button',$('tasks'),t).onclick=()=>send(t));
+ $('links').textContent='';src.forEach(s=>{const a=el('a',$('links'),S[s][0]);a.href=S[s][1];a.target='_blank';a.rel='noopener'});
+ const leader=['chairman','vc','president'].includes(key);
+ $('work').before(leader?$('heads'):$('dash'));if(!leader)$('sources').after($('heads'));
+ $('dash').hidden=key!=='president';if(key==='president'){$('heads').before($('dash'));dashboard()}
+ document.querySelectorAll('#roles button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===key))}
+const COMMON={'Cyber security':['Strong passwords and two-step login','Spotting phishing and scams','Privacy and personal data','Safe devices and updates','Backups and ransomware','Reporting a cyber incident'],
+'IT and AI basics':['How computers and networks work','Data and spreadsheets','How AI learns','Prompting well','Checking AI answers','What is Agentic AI']};
+// role: label, planner heading, request, role track
+const ROLES={student:['Student','Study planner','Make a study plan with practice questions for',['Study habits for exams','Python first steps','Build a web page','Data project','Digital citizenship','My first AI project']],
+teacher:['Teacher','Lesson planner','Draft a competency-based lesson plan for',['Lesson design under NEP 2020','Activity based STEM','Assessment and rubrics','AI tools for teaching','Protecting student data','Inclusive classrooms']],
+principal:['Principal','School action planner','Draft a school action plan for',['School AI use policy','Teacher development plan','Child online safety','School cyber incident plan','Choosing EdTech safely','Measuring learning impact']],
+professor:['Professor','Lecture builder','Outline a lecture on',['Outcome based course design','Research methods with AI','Academic integrity','Evaluating LLM and RAG systems','Securing research data','Agentic AI lab design']],
+chairman:['Chairman','Board briefing','Prepare a board briefing on',['AI governance','Cyber risk oversight','Data protection duties','Questions to ask management','Technology investment','Crisis leadership']],
+vc:['Vice Chancellor','Strategy note','Prepare a university strategy note on',['University AI strategy','NEP 2020 in higher education','Campus cyber resilience','Research and innovation','Staff capability building','Ethics and integrity']],
+president:['President','Decision brief','Prepare a decision brief on',['Institution digital vision','AI opportunity and risk','Cyber readiness review','Using dashboards well','Partnerships','Change management']]};
+const note=t=>{$('msg').textContent=t;$('msg').classList.toggle('d-none',!t)};
+async function api(path,body){const r=await fetch('/api/'+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(typeof d.detail==='string'?d.detail:'Request failed.');e.status=r.status;throw e}return d}
+const read=()=>{try{return JSON.parse(localStorage.getItem('done:'+me.username))||[]}catch(e){return[]}};
+function progress(){const total=18,n=read().length;$('bar').style.width=n/total*100+'%';$('done').textContent=`${n} of ${total} modules marked complete`}
+function screen(user){me=user;epoch++;history=[];$('log').textContent='';$('tracks').textContent='';
+ $('login').classList.toggle('d-none',!!user);$('app').classList.toggle('d-none',!user);$('out').classList.toggle('d-none',!user);
+ if(!user){$('results').textContent=$('plist').textContent=$('ptopic').value='';chat(false);$('term').value=$('q').value=$('topic').value=$('pass').value=$('pass2').value=$('code').value='';$('stats').textContent='';return}
+ const [label,plan,,track]=ROLES[user.role];$('who').textContent=`${label} · ${user.username}`;$('plan').textContent=plan;
+ [...Object.entries(COMMON),[label+' track',track]].forEach(([name,mods],i)=>{const item=el('div',$('tracks'),undefined,'accordion-item');
+  const head=el('button',el('h3',item,undefined,'accordion-header'),name,'accordion-button'+(i?' collapsed':''));
+  const body=el('div',item,undefined,'accordion-body'+(i?' d-none':''));head.onclick=()=>{body.classList.toggle('d-none');head.classList.toggle('collapsed')};
+  mods.forEach(m=>{const row=el('div',body,undefined,'tw-flex tw-gap-2 tw-mb-2 tw-items-center');const box=el('input',row,undefined,'form-check-input');box.type='checkbox';box.checked=read().includes(m);box.setAttribute('aria-label','Completed: '+m);
+   box.onchange=()=>{const set=new Set(read());box.checked?set.add(m):set.delete(m);try{localStorage.setItem('done:'+me.username,JSON.stringify([...set]))}catch(e){}progress()};
+   el('button',row,m,'btn btn-link p-0 text-start').onclick=()=>send(`Teach me the module "${m}" for my role, with a real example, an exercise and 3 quiz questions.`)})});
+ progress();$('dash').classList.toggle('d-none',user.role!=='president');dashboard()}
+function dashboard(){if(me&&me.role==='president')api('stats').then(d=>$('stats').textContent=`Questions answered since restart: ${d.total}. `+Object.entries(d.roles).map(([k,n])=>`${ROLES[k][0]}: ${n}`).join(', ')).catch(e=>note(e.message))}
+async function send(text){if(busy||!me||!text.trim())return;chat(true);busy=true;const mine=epoch;$('send').disabled=true;note('');
+ el('div',$('log'),text,'msg user card card-body mb-3');const box=el('div',$('log'),'Preparing your answer…','msg bot card card-body mb-3');box.dir='auto';box.scrollIntoView();
+ const messages=[...history.slice(-10),{role:'user',content:text.slice(0,8000)}];
+ try{const d=await api('chat',{messages,language:$('language').value});
+  if(mine===epoch){box.textContent='';markdown(box,d.answer);history=[...messages,{role:'assistant',content:d.answer.slice(0,8000)}];$('q').value='';dashboard()}
+ }catch(e){if(e.status===401){screen(null);note(e.message)}else box.textContent=e.message}
+ busy=false;$('send').disabled=false}
+let signing=false;
+const mode=up=>{signing=up;note('');$('extra').classList.toggle('d-none',!up);$('go').textContent=up?'Create account':'Sign in';
+ $('help').textContent=up?'Password: at least 12 characters. Students should not use their real name.':'Never share your password.';
+ [['tabIn',!up],['tabUp',up]].forEach(([id,on])=>{$(id).className='btn '+(on?'btn-brand':'btn-outline-secondary');$(id).setAttribute('aria-pressed',on)})};
+$('tabIn').onclick=()=>mode(false);$('tabUp').onclick=()=>mode(true);
+Object.entries(ROLES).forEach(([k,v])=>el('option',$('srole'),v[0]).value=k);
+$('login').onsubmit=async e=>{e.preventDefault();note('');const body={username:$('user').value,password:$('pass').value};
+ if(signing){if(body.password.length<12)return note('Password needs at least 12 characters.');if(body.password!==$('pass2').value)return note('The two passwords do not match.');body.role=$('srole').value;body.code=$('code').value}
+ try{const user=await api(signing?'signup':'login',body);mode(false);screen(user);$('pass').value=$('pass2').value=$('code').value=''}catch(x){note(x.message)}};
+$('out').onclick=async()=>{try{await api('logout',{});screen(null)}catch(e){note('Sign out failed. Close the browser.')}};
+$('send').onclick=()=>send($('q').value);
+$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send($('q').value)}};
+$('make').onclick=()=>{const t=$('topic').value.trim();if(t&&me)send(`${ROLES[me.role][2]} ${t}`)};
+$('new').onclick=()=>{if(!busy){history=[];$('log').textContent=''}};
+const theme=t=>{document.documentElement.dataset.bsTheme=t;$('theme').textContent=t==='dark'?'☀️':'🌙'};
+try{theme(localStorage.getItem('theme')||'light')}catch(e){}
+$('theme').onclick=()=>{const t=document.documentElement.dataset.bsTheme==='dark'?'light':'dark';theme(t);try{localStorage.setItem('theme',t)}catch(e){}};
+api('updates').then(u=>{u.items.forEach(n=>{const a=el('a',el('li',$('news'),n.date+': '),n.title);a.href=n.url;a.target='_blank';a.rel='noopener'});$('checked').textContent='List last checked: '+u.checked}).catch(()=>{});
+// official portals shown as text tiles (no government logos); list is repeated once for a seamless loop
+// [name, address, icon, what you find there, optional logo file that you have written permission to use]
+const PORTALS=[['Ministry of Education','https://education.gov.in/','🏛️','Policy and schemes'],['NCERT','https://ncert.nic.in/','📘','School textbooks'],['CBSE','https://www.cbse.gov.in/','📝','Curriculum and exams'],['UGC','https://www.ugc.gov.in/','🎓','Higher education rules'],['AICTE','https://www.aicte-india.org/','⚙️','Technical education'],['SWAYAM','https://swayam.gov.in/','💻','Online courses'],['DIKSHA','https://diksha.gov.in/','🍎','School learning content'],['National Digital Library','https://ndl.iitkgp.ac.in/','📚','Books and papers'],['NPTEL','https://nptel.ac.in/','🔬','Engineering lectures'],['CERT-In','https://www.cert-in.org.in/','🛡️','Cyber security alerts'],['PIB','https://www.pib.gov.in/','📰','Official press releases']];
+const link=(parent,text,url,cls)=>{const a=el('a',parent,text,cls);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
+const tile=(parent,[name,url,icon,about,logo])=>{const a=link(parent,undefined,url,'tile');const pic=el(logo?'img':'i',a,logo?undefined:icon,logo?undefined:'ic');if(logo){pic.src=logo;pic.alt=''}else pic.setAttribute('aria-hidden','true');const t=el('span',a,name);el('small',t,about);return a};
+[0,1].forEach(copy=>PORTALS.forEach(x=>{const a=tile($('track'),x);if(copy){a.setAttribute('aria-hidden','true');a.tabIndex=-1}}));
+[1,5,7,8,9,10].forEach(i=>tile(el('div',$('lib'),undefined,'col-sm-6 col-lg-4'),PORTALS[i]).classList.add('h-100','m-0','text-wrap'));
+[['✍️','Research','research'],['🏠','Home','top'],['⭐','Trusted sources','library'],['📚','Modules','modules'],['📝','Planner','plan'],['🔎','Resources','finder'],['📰','Headlines','news'],['💬','Chatbot','q']].forEach(([icon,label,id])=>{
+ const b=el('button',$('menu'),icon+'  '+label,'list-group-item list-group-item-action');b.type='button';
+ b.onclick=()=>{const go=()=>{if(id==='q')return chat(true);const t=$(me||id==='top'||id==='library'?id:'login');t.scrollIntoView();if(id==='q'&&me)t.focus()};
+  window.bootstrap?($('side').addEventListener('hidden.bs.offcanvas',go,{once:true}),bootstrap.Offcanvas.getOrCreateInstance($('side')).hide()):go()}});
+$('find').onsubmit=async e=>{e.preventDefault();const t=$('term').value.trim();if(!t)return;const q=encodeURIComponent(t),box=$('results');box.textContent='';
+ const group=title=>{el('h3',box,title,'h6 mt-3');return el('div',box,undefined,'tw-flex tw-flex-col tw-gap-1')};
+ el('button',box,'🤖 Explain with AI','btn btn-brand btn-sm').onclick=()=>send(`Explain "${t}" for my role with an example and a short quiz.`);
+ link(group('🎬 Videos'),'Search YouTube','https://www.youtube.com/results?search_query='+q);
+ const c=group('🎓 Courses');link(c,'Browse NPTEL','https://nptel.ac.in/');link(c,'Browse SWAYAM','https://swayam.gov.in/');
+ const bl=group('✍️ Blogs');link(bl,'Search blogs on this topic','https://www.google.com/search?safe=active&q='+q+'+blog');link(bl,'Hugging Face blog (AI)','https://huggingface.co/blog');link(bl,'Python blog','https://blog.python.org/');
+ const w=group('📖 Wikipedia'),status=el('span',w,'Searching…');
+ const lang={Hindi:'hi',Urdu:'ur'}[$('language').value]||'en',base=`https://${lang}.wikipedia.org/`;
+ try{const d=await(await fetch(base+'w/api.php?action=query&list=search&srlimit=4&format=json&origin=*&srsearch='+q)).json();
+  status.textContent=d.query.search.length?'':'No article found.';d.query.search.forEach(x=>link(w,x.title,base+'?curid='+x.pageid))}catch(x){status.textContent='Wikipedia could not be reached.'}};
+function chat(open){$('bot').classList.toggle('d-none',!open);$('a11y').classList.add('d-none');$('openChat').setAttribute('aria-expanded',open);
+ $('q').disabled=$('send').disabled=!me;$('q').placeholder=me?'Ask your trainer':'Please sign in to chat';if(open&&me)$('q').focus()}
+$('openChat').onclick=()=>chat($('bot').classList.contains('d-none'));$('closeChat').onclick=()=>chat(false);$('wide').onclick=()=>$('bot').classList.toggle('wide');
+[['📚 Textbooks','Suggest how to find textbooks for my topic. Ask me the topic.'],['🔬 Research question','Help me narrow my research question. Ask me questions first.'],['🧭 Method','Help me choose a research method. Ask about my study first.'],['📝 Exam help','Help me prepare for an exam. Ask my class and subject.'],['🛡️ Cyber safety','Teach me one important cyber safety habit.']].forEach(([n,p])=>el('button',$('chips'),n,'btn btn-sm btn-outline-secondary rounded-pill').onclick=()=>me?send(p):note('Please sign in to chat.'));
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(Speech){$('mic').classList.remove('d-none');$('mic').onclick=()=>{if(!me)return;const r=new Speech();r.lang={Hindi:'hi-IN',Urdu:'ur-IN'}[$('language').value]||'en-IN';r.onresult=e=>$('q').value=e.results[0][0].transcript;r.start()}}
+const a11y=open=>{$('a11y').classList.toggle('d-none',!open);$('openA11y').setAttribute('aria-expanded',open)};
+$('openA11y').onclick=()=>a11y($('a11y').classList.contains('d-none'));
+let zoom=100;document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,h=document.documentElement;
+ if(a==='bigger'||a==='smaller'){zoom=Math.min(150,Math.max(80,zoom+(a==='bigger'?10:-10)));h.style.fontSize=zoom+'%'}else b.setAttribute('aria-pressed',document.body.classList.toggle(a))});
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='F2'){e.preventDefault();a11y($('a11y').classList.contains('d-none'))}if(e.key==='Escape'){a11y(false);chat(false)}});
+// real records from Crossref; the app never invents references
+function apa(x){const names=(x.author||[]).map(a=>a.family?a.family+(a.given?', '+a.given.split(/[ -]+/).map(g=>g[0]+'.').join(' '):''):a.name).filter(Boolean);
+ const who=names.length>20?names.slice(0,19).join(', ')+', … '+names.at(-1):names.length>1?names.slice(0,-1).join(', ')+', & '+names.at(-1):names[0]||'';
+ const year=x.issued?.['date-parts']?.[0]?.[0]||'n.d.',title=(x.title?.[0]||'Untitled').replace(/<[^>]+>/g,''),place=x['container-title']?.[0]||x.publisher||'';
+ return `${who?who+' ('+year+'). '+title+'.':title+'. ('+year+').'} ${place?place+'. ':''}https://doi.org/${x.DOI}`}
+$('papers').onsubmit=async e=>{e.preventDefault();const box=$('plist');box.textContent='Searching…';
+ try{const d=await(await fetch('https://api.crossref.org/works?rows=6&query='+encodeURIComponent($('ptopic').value))).json();box.textContent=d.message.items.length?'':'No records found.';
+  d.message.items.forEach(x=>{const c=el('div',box,undefined,'border rounded p-2 mb-2');link(c,(x.title?.[0]||'Untitled').replace(/<[^>]+>/g,''),'https://doi.org/'+x.DOI);const ref=apa(x);el('p',c,ref,'small mb-1');
+   const b=el('button',c,'Copy citation draft','btn btn-sm btn-outline-secondary');b.onclick=()=>navigator.clipboard.writeText(ref).then(()=>b.textContent='Copied. Check it against the paper').catch(()=>b.textContent='Select the text to copy')})}
+ catch(x){box.textContent='The paper search could not be reached.'}};
+[['Outline my article','Help me outline my article. Ask for my topic and my own main argument first.'],['Check my paragraph','I will paste my own paragraph. Give feedback on clarity and where a citation is needed, without rewriting it all.'],['Literature review plan','Teach me how to group and compare sources for a literature review.']].forEach(([n,p])=>el('button',$('helps'),n,'btn btn-sm btn-outline-secondary').onclick=()=>send(p));
+api('me').then(screen).catch(()=>screen(null));
+</script></body></html>

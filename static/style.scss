@@ -1,0 +1,14 @@
+$brand: #1d4ed8;
+:root { --acc: #{$brand}; }
+[data-bs-theme="dark"] { --acc: #9db7ff; }
+.btn-brand { background: #{$brand}; color: #fff; &:hover { background: darken($brand, 8%); color: #fff; } }
+.brand-text { color: var(--acc); font-weight: 700; }
+.hero { background: linear-gradient(120deg, #{$brand}, #0f766e); color: #fff; border-radius: 1rem; }
+.msg { overflow-wrap: anywhere;
+  &.user { margin-left: 12%; background: var(--bs-primary-bg-subtle); }
+  &.bot { border-left: 4px solid var(--acc); }
+  h3 { font-size: 1.1rem; font-weight: 700; }
+  table { width: 100%; td, th { border: 1px solid var(--bs-border-color); padding: .4rem .6rem; } }
+  .scroll, pre { overflow-x: auto; }
+}
+.composer { position: sticky; bottom: 0; background: var(--bs-body-bg); }
