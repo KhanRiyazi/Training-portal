@@ -2,9 +2,5 @@
 .venv/
 __pycache__/
 users.json
-
-.env
-.venv/
-users.json
-__pycache__/
+*.db
 *.backup.*

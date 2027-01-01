@@ -6,12 +6,17 @@ from typing import Literal
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response
+from fastapi import BackgroundTasks, Cookie, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 
 import auth
+import sheetlog
+from db import engine, saved
+from resources import RESOURCES
 
 BASE = Path(__file__).parent
 load_dotenv(BASE / ".env")
@@ -109,6 +114,7 @@ class Chat(BaseModel):
     stage: Literal["", "Foundational (ages 3-8)", "Preparatory (ages 8-11)", "Middle (ages 11-14)", "Secondary (ages 14-18)"] = ""
     language: Literal["English", "Hindi", "Urdu"] = "English"
     messages: list[Message] = Field(min_length=1, max_length=12)
+    save: bool = False  # the learner must tick the box
 
 
 hits = defaultdict(deque)
@@ -166,6 +172,71 @@ def stats(user: dict = Depends(auth.current_user)):
     return {"total": sum(asked.values()), "roles": dict(asked), "updates": len(load_updates()["items"])}
 
 
+class Link(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    url: str = Field(max_length=500, pattern=r"^https://\S+$")
+
+
+class Password(BaseModel):
+    old: str = Field(max_length=200)
+    new: str = Field(min_length=12, max_length=200)
+
+
+class Confirm(BaseModel):
+    password: str = Field(max_length=200)
+
+
+@app.get("/api/resources")
+def resources(user: dict = Depends(auth.current_user)):
+    return RESOURCES[user["role"]]
+
+
+@app.get("/api/saved")
+def my_library(user: dict = Depends(auth.current_user)):
+    with engine.connect() as c:
+        rows = c.execute(select(saved.c.id, saved.c.title, saved.c.url)
+                         .where(saved.c.username == user["username"]).order_by(saved.c.id.desc()).limit(100))
+        return [dict(r._mapping) for r in rows]
+
+
+@app.post("/api/saved")
+def save_link(link: Link, user: dict = Depends(auth.current_user)):
+    if len(my_library(user)) >= 100:
+        raise HTTPException(400, "Your library is full. Remove a link first.")
+    try:
+        with engine.begin() as c:
+            c.execute(saved.insert().values(username=user["username"], title=link.title, url=link.url))
+    except IntegrityError:
+        pass  # already saved
+    return {"ok": True}
+
+
+@app.delete("/api/saved/{item}")
+def remove_link(item: int, user: dict = Depends(auth.current_user)):
+    with engine.begin() as c:
+        c.execute(delete(saved).where(saved.c.id == item, saved.c.username == user["username"]))
+    return {"ok": True}
+
+
+@app.post("/api/password")
+def password(body: Password, response: Response, user: dict = Depends(auth.current_user)):
+    auth.change_password(user["username"], body.old, body.new, response)
+    return {"ok": True}
+
+
+@app.post("/api/delete-account")
+def delete_account(body: Confirm, response: Response, user: dict = Depends(auth.current_user)):
+    auth.check_password(user["username"], body.password)
+    auth.delete_account(user["username"])
+    response.delete_cookie("session")
+    return {"ok": True}
+
+
+@app.get("/api/config")
+def config(user: dict = Depends(auth.current_user)):
+    return {"save_enabled": sheetlog.enabled(user["role"])}
+
+
 @app.get("/api/course")
 def course():
     return COURSE
@@ -177,7 +248,7 @@ def roles():
 
 
 @app.post("/api/chat")
-async def chat(body: Chat, user: dict = Depends(auth.current_user)):
+async def chat(body: Chat, background: BackgroundTasks, user: dict = Depends(auth.current_user)):
     body.role = user["role"]  # the server decides the role, never the browser
     recent = hits[user["username"]]
     while recent and time.time() - recent[0] > 60:
@@ -219,6 +290,8 @@ async def chat(body: Chat, user: dict = Depends(auth.current_user)):
                 if not reply.get("content"):
                     raise HTTPException(502, "Empty answer. Try again.")
                 asked[body.role] += 1
+                if body.save and sheetlog.enabled(user["role"]):
+                    background.add_task(sheetlog.send, user, body.language, body.messages[-1].content, reply["content"])
                 return {"answer": reply["content"], "steps": steps}
             messages.append({"role": "assistant", "content": reply.get("content") or "", "tool_calls": calls})
             for call in calls:

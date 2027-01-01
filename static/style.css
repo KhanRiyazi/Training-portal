@@ -56,3 +56,116 @@
   bottom: 0;
   background: var(--bs-body-bg);
 }
+
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+  z-index: 2000;
+  background: #fff;
+  color: #1d4ed8;
+  padding: 0.5rem;
+}
+
+:focus-visible {
+  outline: 3px solid #f59e0b !important;
+  outline-offset: 2px;
+}
+
+.trust {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.trust li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.9rem;
+  font-weight: 600;
+  border: 1px solid var(--bs-border-color);
+  border-left: 5px solid var(--acc);
+  background: var(--bs-tertiary-bg);
+}
+.trust span {
+  font-size: 1.4rem;
+}
+
+.ladder {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+  align-items: end;
+}
+.ladder li {
+  background: #17264d;
+  color: #fff;
+  border-radius: 0.6rem;
+  padding: 0.8rem;
+  min-height: 13rem;
+}
+.ladder h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.ladder p {
+  font-size: 0.85rem;
+}
+.ladder a {
+  display: block;
+  background: #fff;
+  color: #17264d;
+  border-radius: 0.3rem;
+  padding: 0.35rem 0.5rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.ladder .world {
+  background: #ffca3a;
+  color: #17264d;
+}
+.ladder li:nth-child(2) {
+  min-height: 15rem;
+}
+.ladder li:nth-child(3) {
+  min-height: 17rem;
+}
+.ladder li:nth-child(4) {
+  min-height: 19rem;
+}
+.ladder li:nth-child(5) {
+  min-height: 21rem;
+}
+.ladder li:nth-child(6) {
+  min-height: 23rem;
+}
+@media (max-width: 991px) {
+  .ladder {
+    grid-template-columns: 1fr;
+  }
+  .ladder li {
+    min-height: 0 !important;
+  }
+}
+
+.guide {
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.6rem;
+  padding: 0.7rem 1rem;
+  margin-bottom: 0.5rem;
+}
+.guide summary {
+  font-weight: 600;
+  cursor: pointer;
+}
