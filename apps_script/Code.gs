@@ -15,7 +15,12 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    SpreadsheetApp.getActive().getSheetByName('chats').appendRow(HEAD.map(k => safe(d[k])));
+    const book = SpreadsheetApp.getActive();
+    const name = d.type === 'visit' ? 'visits' : 'chats';
+    const head = name === 'visits' ? ['time', 'visitor', 'page', 'browser', 'os', 'device'] : HEAD;
+    const sheet = book.getSheetByName(name) || book.insertSheet(name);
+    if (!sheet.getLastRow()) sheet.appendRow(head);
+    sheet.appendRow(head.map(k => safe(d[k])));
   } finally {
     lock.releaseLock();
   }

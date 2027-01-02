@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
+import analytics
 import auth
 import sheetlog
 from db import engine, saved, testimonials
@@ -255,7 +256,7 @@ def is_admin(user: dict) -> bool:  # ADMIN_USERNAMES=yourusername
 
 def admin(user: dict = Depends(auth.current_user)):
     if not is_admin(user):
-        raise HTTPException(403, "Only the site owner can review testimonials.")
+        raise HTTPException(403, "Only the site owner can do this.")
 
 
 def read_testimonials(approved: int):
@@ -369,3 +370,8 @@ async def chat(body: Chat, background: BackgroundTasks, user: dict = Depends(aut
                 steps.append(f"{name} {args or ''}")
                 messages.append({"role": "tool", "tool_call_id": call_id, "content": run_tool(name, args)})
     raise HTTPException(502, "The agent took too many steps. Ask in a simpler way.")
+
+
+# visitor analytics: public tracking routes, and a dashboard only for ADMIN_USERNAMES
+app.include_router(analytics.router)
+app.include_router(analytics.admin_router, dependencies=[Depends(admin)])

@@ -268,4 +268,24 @@ function voices(){api('testimonials').then(list=>{$('tlist').textContent='';list
 $('addT').onclick=()=>{if(!me)return dialog('authBox',true);$('tform').classList.toggle('d-none')};
 $('tform').onsubmit=e=>{e.preventDefault();api('testimonials',{name:$('tname').value,role:$('trole').value,text:$('ttext').value,consent:$('tok').checked}).then(()=>{$('tform').reset();$('tform').classList.add('d-none');$('tmsg').textContent='Thank you. It will appear after review.';voices()}).catch(x=>$('tmsg').textContent=x.message)};
 api('me').then(screen).finally(voices).catch(()=>screen(null));
-</script></body></html>
+</script><div class="container small text-center mb-3">
+<p class="mb-1">We count visits with a cookie (page, time, browser, system, device type). IP addresses are not saved in these analytics. <a href="/analytics">Admin</a></p>
+<details><summary>Share my details (optional, adults 18+)</summary><form id="shareForm" class="mx-auto mt-2" style="max-width:22rem">
+<input id="sName" class="form-control mb-2" placeholder="Name (optional)" maxlength="60"><input id="sContact" class="form-control mb-2" placeholder="Email or phone (optional)" maxlength="100">
+<label class="d-block mb-2"><input type="checkbox" id="sPlace" class="form-check-input me-1">Add my approximate location (your browser will ask)</label>
+<label class="d-block mb-2"><input type="checkbox" id="sOk" class="form-check-input me-1" required>I am 18 or older and agree to share this with the site owner</label>
+<button class="btn btn-brand btn-sm">Share</button></form><p id="sMsg" role="status"></p></details></div>
+<script>
+(()=>{const post=(url,body)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const seen=new Set(),track=page=>{if(!seen.has(page)){seen.add(page);post('/api/visit',{page}).catch(()=>{})}};
+track('home');
+if(window.IntersectionObserver){const o=new IntersectionObserver(list=>list.forEach(x=>{if(x.isIntersecting)track(x.target.id)}),{threshold:0,rootMargin:'0px 0px -40% 0px'});
+ ['library','evidence','voices','pathway'].forEach(id=>{const n=document.getElementById(id);if(n)o.observe(n)})}
+document.getElementById('openChat')?.addEventListener('click',()=>track('chatbot'));
+const f=document.getElementById('shareForm'),v=id=>document.getElementById(id);
+f.onsubmit=async e=>{e.preventDefault();const body={name:v('sName').value,contact:v('sContact').value,consent:v('sOk').checked};
+ try{if(v('sPlace').checked){const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{timeout:10000}));body.latitude=p.coords.latitude;body.longitude=p.coords.longitude}
+  const r=await post('/api/share',body);v('sMsg').textContent=r.ok?'Thank you. Your details were shared.':(await r.json()).detail;if(r.ok)f.reset()}
+ catch(x){v('sMsg').textContent='Nothing was shared: location was not allowed or the server did not answer.'}}})();
+</script>
+</body></html>

@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visitor analytics</title>
+<style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui;max-width:60rem;margin:auto;padding:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.8rem}
+.box{border:1px solid #8886;border-radius:.8rem;padding:.8rem}.box b{display:block;font-size:2rem}
+.bar{height:.5rem;background:#1d4ed8;border-radius:.3rem;margin-bottom:.5rem}
+.wide{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #8886;padding:.3rem .5rem;text-align:left}input,button{font:inherit;padding:.5rem;box-sizing:border-box}input{width:100%}</style></head><body>
+<h1>Visitor analytics</h1><p><a href="/">← Portal</a></p><p id="msg" role="status">Loading…</p>
+<form id="login" hidden style="max-width:20rem"><p><input id="u" placeholder="Admin username" autocomplete="username" required></p><p><input id="p" type="password" placeholder="Password" autocomplete="current-password" required></p><button>Sign in</button></form>
+<button id="out" hidden>Sign out</button>
+<div class="grid" id="cards"></div><div class="grid" id="groups"></div>
+<h2>Recent visits (India time)</h2><div class="wide"><table id="recent"></table></div>
+<h2>Details visitors chose to share</h2><div class="wide"><table id="shares"></table></div>
+<script>
+const $=i=>document.getElementById(i);
+const el=(tag,parent,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;parent.appendChild(n);return n};
+const table=(t,head,rows,extra)=>{t.textContent='';const h=t.insertRow();head.forEach(x=>el('th',h,x));rows.forEach(r=>{const tr=t.insertRow();(extra?r.slice(1):r).forEach(x=>tr.insertCell().textContent=x);if(extra)extra(tr.insertCell(),r[0])})};
+async function load(){const r=await fetch('/api/analytics');
+ $('login').hidden=r.ok;$('out').hidden=r.status===401;
+ if(!r.ok){$('msg').textContent=r.status===401?'Sign in with your administrator account.':r.status===403?'This account is not an administrator. Sign in with the admin account.':'Analytics could not be loaded.';return}
+ const d=await r.json();$('msg').textContent=d.total?'':'No visits recorded yet.';$('cards').textContent=$('groups').textContent='';
+ [['Total visits',d.total],['Unique visitors',d.unique],['Today’s visitors',d.today_unique],['Today’s visits',d.today_visits]].forEach(([k,v])=>{const c=el('div',$('cards'),k);c.className='box';el('b',c,v)});
+ [['Most visited pages',d.pages],['Browsers',d.browsers],['Operating systems',d.systems],['Devices',d.devices]].forEach(([title,rows])=>{const box=el('div',$('groups'));el('h2',box,title);const max=rows[0]?.[1]||1;rows.forEach(([name,n])=>{el('div',box,`${name}: ${n}`);const b=el('div',box);b.className='bar';b.style.width=n/max*100+'%'})});
+ table($('recent'),['Time','Page','Browser','System','Device'],d.recent);
+ table($('shares'),['Time','Name','Contact','Location',''],d.shares,(cell,id)=>el('button',cell,'Delete').onclick=()=>fetch('/api/analytics/share/'+id,{method:'DELETE'}).then(load))}
+const send=(url,body)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+$('login').onsubmit=async e=>{e.preventDefault();const r=await send('/api/login',{username:$('u').value,password:$('p').value});$('p').value='';
+ if(r.ok)return load();const d=await r.json().catch(()=>({}));$('msg').textContent=typeof d.detail==='string'?d.detail:'Check the username and password.'};
+$('out').onclick=()=>send('/api/logout',{}).then(()=>location.reload());
+load().catch(()=>$('msg').textContent='Could not reach the server.');
+</script></body></html>

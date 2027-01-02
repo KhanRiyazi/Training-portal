@@ -11,6 +11,8 @@ url = os.getenv("DATABASE_URL", "").strip() or f"sqlite:///{BASE / 'portal.db'}"
 for prefix in ("postgres://", "postgresql://"):
     if url.startswith(prefix):
         url = "postgresql+psycopg://" + url[len(prefix):]
+if url.startswith("mysql://"):
+    url = "mysql+pymysql://" + url[len("mysql://"):]
 engine = create_engine(url, pool_pre_ping=True)
 meta = MetaData()
 users = Table("users", meta, Column("username", String(40), primary_key=True), Column("role", String(20)),
