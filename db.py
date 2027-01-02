@@ -19,6 +19,9 @@ sessions = Table("sessions", meta, Column("token", String(64), primary_key=True)
                  Column("username", String(40)), Column("until", Float))
 saved = Table("saved", meta, Column("id", Integer, primary_key=True), Column("username", String(40)),
               Column("title", String(200)), Column("url", String(500)), UniqueConstraint("username", "url"))
+testimonials = Table("testimonials", meta, Column("id", Integer, primary_key=True), Column("username", String(40)),
+                     Column("name", String(60)), Column("role", String(60)), Column("text", String(600)),
+                     Column("approved", Integer, default=0))
 meta.create_all(engine)
 
 # one-time import of accounts made with the old users.json file

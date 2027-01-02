@@ -3,6 +3,8 @@
 2. python manage_users.py   (create each account; run again to reset or delete)
 3. python -m uvicorn main:app --reload --no-use-colors --port 8001
 
+# To check .venv = python -c "import sys; print('VENV ACTIVE:', sys.prefix != sys.base_prefix); print('Python:', sys.executable)"
+
 Online: use HTTPS, set COOKIE_SECURE=1, run one worker. Sessions reset on restart.
 users.json holds password hashes. Keep it private and back it up. It needs persistent storage on a host.
 Chats are not saved by this server. Progress ticks stay in the learner's browser.

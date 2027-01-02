@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
-from db import engine, saved, sessions, users
+from db import engine, saved, sessions, testimonials, users
 
 HOURS = 4
 failures = defaultdict(list)
@@ -26,7 +26,7 @@ def signup(body, request, response):
     name, now = body.username.strip().lower(), time.time()
     ip = request.client.host if request.client else "?"
     signups[ip] = [t for t in signups[ip] if now - t < 3600]
-    if len(signups[ip]) >= 40:  # a whole class may share one address
+    if len(signups[ip]) >= 200:  # a whole class may share one address
         raise HTTPException(429, "Too many sign-up attempts. Try again later.")
     signups[ip].append(now)
     if not re.fullmatch(r"[a-z0-9_.-]{3,40}", name):
@@ -69,7 +69,7 @@ def hash_password(password: str, salt: str) -> str:
 def login(body, request, response):
     name, now = body.username.strip().lower(), time.time()
     keys = [f"user:{name}", f"ip:{request.client.host if request.client else '?'}"]
-    for key, limit in zip(keys, (5, 30)):
+    for key, limit in zip(keys, (5, 300)):
         failures[key] = [t for t in failures[key] if now - t < 900]
         if len(failures[key]) >= limit:
             raise HTTPException(429, "Too many wrong attempts. Try again in 15 minutes.")
@@ -131,5 +131,5 @@ def change_password(name, old, new, response):
 
 def delete_account(name):
     with engine.begin() as c:
-        for table in (sessions, saved, users):
+        for table in (sessions, saved, testimonials, users):
             c.execute(delete(table).where(table.c.username == name))

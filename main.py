@@ -15,7 +15,7 @@ from sqlalchemy.exc import IntegrityError
 
 import auth
 import sheetlog
-from db import engine, saved
+from db import engine, saved, testimonials
 from resources import RESOURCES
 
 BASE = Path(__file__).parent
@@ -140,6 +140,11 @@ def load_updates():
         return {"checked": "unknown", "items": []}
 
 
+@app.get("/healthz")
+def health():
+    return {"ok": True}
+
+
 @app.get("/api/updates")
 def updates():
     return load_updates()
@@ -237,6 +242,63 @@ def config(user: dict = Depends(auth.current_user)):
     return {"save_enabled": sheetlog.enabled(user["role"])}
 
 
+class Testimonial(BaseModel):
+    name: str = Field(min_length=2, max_length=60)
+    role: str = Field(min_length=2, max_length=60)
+    text: str = Field(min_length=20, max_length=600)
+    consent: Literal[True]
+
+
+def is_admin(user: dict) -> bool:  # ADMIN_USERNAMES=yourusername
+    return user["username"] in [n.strip().lower() for n in os.getenv("ADMIN_USERNAMES", "").split(",") if n.strip()]
+
+
+def admin(user: dict = Depends(auth.current_user)):
+    if not is_admin(user):
+        raise HTTPException(403, "Only the site owner can review testimonials.")
+
+
+def read_testimonials(approved: int):
+    with engine.connect() as c:
+        rows = c.execute(select(testimonials.c.id, testimonials.c.name, testimonials.c.role, testimonials.c.text)
+                         .where(testimonials.c.approved == approved).order_by(testimonials.c.id.desc()).limit(30))
+        return [dict(r._mapping) for r in rows]
+
+
+@app.get("/api/testimonials")
+def public_testimonials():
+    return read_testimonials(1)
+
+
+@app.post("/api/testimonials")
+def add_testimonial(t: Testimonial, user: dict = Depends(auth.current_user)):
+    if user["role"] == "student":
+        raise HTTPException(403, "Students: please give your feedback to your teacher.")
+    with engine.begin() as c:
+        c.execute(delete(testimonials).where(testimonials.c.username == user["username"]))  # one per person
+        c.execute(testimonials.insert().values(username=user["username"], name=t.name, role=t.role, text=t.text, approved=0))
+    return {"ok": True}
+
+
+@app.get("/api/review", dependencies=[Depends(admin)])
+def pending():
+    return read_testimonials(0)
+
+
+@app.post("/api/review/{item}", dependencies=[Depends(admin)])
+def approve(item: int):
+    with engine.begin() as c:
+        c.execute(testimonials.update().where(testimonials.c.id == item).values(approved=1))
+    return {"ok": True}
+
+
+@app.delete("/api/review/{item}", dependencies=[Depends(admin)])
+def reject(item: int):
+    with engine.begin() as c:
+        c.execute(delete(testimonials).where(testimonials.c.id == item))
+    return {"ok": True}
+
+
 @app.get("/api/course")
 def course():
     return COURSE
@@ -267,6 +329,7 @@ async def chat(body: Chat, background: BackgroundTasks, user: dict = Depends(aut
                  + "and say when something is not listed: " + json.dumps(load_updates(), ensure_ascii=False)}] + [m.model_dump() for m in body.messages]
     steps = []
     async with httpx.AsyncClient(timeout=90) as client:
+        use_tools = True
         for step in range(4):  # the agent loop: think, use a tool, read the result, answer
             try:
                 r = await client.post("https://openrouter.ai/api/v1/chat/completions",
@@ -275,7 +338,10 @@ async def chat(body: Chat, background: BackgroundTasks, user: dict = Depends(aut
                                                "X-Title": os.getenv("SITE_NAME", "Academy AI Trainer")},
                                       json={"model": os.getenv("MODEL", "openrouter/free"), "messages": messages,
                                             # last step: no tools, so the model has to answer
-                                            **({"tools": TOOLS} if step < 3 else {})})
+                                            **({"tools": TOOLS} if use_tools and step < 3 else {})})
+                if r.status_code in (400, 404) and use_tools:  # some free models reject tools: ask again without
+                    use_tools = False
+                    continue
                 r.raise_for_status()
                 reply = r.json()["choices"][0]["message"]
             except httpx.HTTPStatusError as e:
